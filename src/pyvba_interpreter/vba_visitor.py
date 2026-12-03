@@ -826,6 +826,8 @@ class VbaVisitor(Visitor):
             i = 0
             for param in defn["params"]:
                 if not param["optional"]:
+                    if args[i] is None:
+                        raise VbaCompileException("Argument not optional")
                     if isinstance(args[i], vba_types.VBATypeBase):
                         var = copy.copy(param["var"])
                         var.value = args[i]
@@ -835,7 +837,7 @@ class VbaVisitor(Visitor):
                         var = copy.copy(args[i])
                     current_env[param["name"]] = var
                 else:
-                    if len(args) > i:
+                    if len(args) > i and args[i] is not None:
                         current_env[param["name"]] = copy.copy(args[i])
                     else:
                         new_obj = copy.copy(param["default"])
